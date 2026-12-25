@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 15% 15%, #FFF6EC 0%, #F4ECE3 45%, #EAE0D5 100%);
+    color: #231B17;
+    margin: 0;
+  }
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+/* Custom subtle scrollbar inside phone frame */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes swipeRight {
+  to { transform: translateX(130%) rotate(14deg); opacity: 0; }
+}
+
+@keyframes swipeLeft {
+  to { transform: translateX(-130%) rotate(-14deg); opacity: 0; }
+}
+
+.animate-pop-in {
+  animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-swipe-right {
+  animation: swipeRight 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-swipe-left {
+  animation: swipeLeft 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
