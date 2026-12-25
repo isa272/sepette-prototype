@@ -1,16 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Compass,
   MessageCircle,
   ShoppingBag,
-  Sparkles,
+  Lock,
   Heart,
+  ShieldCheck,
 } from 'lucide-react';
 import OnboardingFlow from './components/OnboardingFlow';
 import DiscoverView from './components/DiscoverView';
 import ChatView from './components/ChatView';
 import ProfileView from './components/ProfileView';
-import { MOCK_PROFILES, INITIAL_MATCHES } from './data/mockData';
+import { INITIAL_VERIFIED_MATCHES } from './data/mockData';
+import {
+  CURRENT_USER_ID,
+  getPublicAnonymousBaskets,
+  submitBasketLike,
+  canAccessMatchMessages,
+} from './services/matchService';
 
 const AUTO_REPLIES = [
   'Bunu fark etmene çok sevindim! Senin sepetinde en çok ne dikkat çekiyor? 😄',
@@ -22,83 +29,67 @@ export default function App() {
   const [userProfile, setUserProfile] = useState(null);
   const [activeTab, setActiveTab] = useState('discover'); // 'discover' | 'chat' | 'profile'
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [matches, setMatches] = useState(INITIAL_MATCHES);
+  const [matches, setMatches] = useState(INITIAL_VERIFIED_MATCHES);
+  const [pendingLikes, setPendingLikes] = useState([]);
   const [activeMatchId, setActiveMatchId] = useState(null);
   const [matchPopup, setMatchPopup] = useState(null);
+  const [toast, setToast] = useState(null);
 
-  const nowTime = () => {
-    const d = new Date();
-    return d.toLocaleTimeString('tr-TR', {
+  // Keşfet yalnızca anonim 4 ürünlük sepetleri alır (ad, e-posta, profil yok)
+  const publicBaskets = useMemo(() => getPublicAnonymousBaskets(), []);
+
+  const showToast = (message) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 2800);
+  };
+
+  const nowTime = () =>
+    new Date().toLocaleTimeString('tr-TR', {
       hour: '2-digit',
       minute: '2-digit',
     });
-  };
 
   const handlePass = () => {
     setCurrentIndex((i) => i + 1);
   };
 
-  const handleLike = (profile) => {
-    const exists = matches.some((m) => m.profile.id === profile.id);
-    if (!exists) {
-      const newMatch = {
-        id: `m_${Date.now()}`,
-        profile,
-        startedFromProduct: profile.basket[0],
-        unread: true,
-        messages: [
-          {
-            id: `msg_${Date.now()}`,
-            sender: 'them',
-            text: `Sepetini çok beğendim! ${profile.basket[0]?.name} ortak noktamız olabilir mi? 😊`,
-            time: nowTime(),
-          },
-        ],
-      };
-      setMatches((prev) => [newMatch, ...prev]);
-      setMatchPopup(newMatch);
+  const processLikeResult = (result) => {
+    if (result.status === 'matched') {
+      const alreadyExists = matches.some(
+        (m) => m.otherUserId === result.match.otherUserId
+      );
+      if (!alreadyExists) {
+        setMatches((prev) => [result.match, ...prev]);
+        setMatchPopup(result.match);
+      }
+    } else if (result.status === 'pending') {
+      setPendingLikes((prev) => {
+        if (prev.some((p) => p.basketId === result.pendingLike.basketId)) {
+          return prev;
+        }
+        return [result.pendingLike, ...prev];
+      });
+      showToast(
+        `${result.pendingLike.anonymousCode} için beğeni gönderildi. Karşılıklı onay bekleniyor 🔒`
+      );
     }
     setCurrentIndex((i) => i + 1);
   };
 
-  const handleStartProductChat = (profile, product, text) => {
-    const existing = matches.find((m) => m.profile.id === profile.id);
-    let targetMatchId;
+  const handleLikeBasket = (anonymousBasket) => {
+    const result = submitBasketLike({
+      basketId: anonymousBasket.basketId,
+    });
+    processLikeResult(result);
+  };
 
-    if (existing) {
-      targetMatchId = existing.id;
-      setMatches((prev) =>
-        prev.map((m) =>
-          m.id === existing.id
-            ? {
-                ...m,
-                startedFromProduct: product,
-                messages: [
-                  ...m.messages,
-                  { id: `msg_${Date.now()}`, sender: 'me', text, time: nowTime() },
-                ],
-              }
-            : m
-        )
-      );
-    } else {
-      targetMatchId = `m_${Date.now()}`;
-      const newMatch = {
-        id: targetMatchId,
-        profile,
-        startedFromProduct: product,
-        unread: false,
-        messages: [
-          { id: `msg_${Date.now()}`, sender: 'me', text, time: nowTime() },
-        ],
-      };
-      setMatches((prev) => [newMatch, ...prev]);
-      setCurrentIndex((i) => i + 1);
-    }
-
-    setActiveTab('chat');
-    setActiveMatchId(targetMatchId);
-    scheduleAutoReply(targetMatchId);
+  const handleSendProductLike = (anonymousBasket, product, note) => {
+    const result = submitBasketLike({
+      basketId: anonymousBasket.basketId,
+      product,
+      note,
+    });
+    processLikeResult(result);
   };
 
   const scheduleAutoReply = (matchId) => {
@@ -114,6 +105,7 @@ export default function App() {
                   ...m.messages,
                   {
                     id: `reply_${Date.now()}`,
+                    senderId: m.otherUserId,
                     sender: 'them',
                     text: reply,
                     time: nowTime(),
@@ -127,6 +119,16 @@ export default function App() {
   };
 
   const handleSendMessage = (matchId, text) => {
+    const targetMatch = matches.find((m) => m.id === matchId);
+    if (
+      !canAccessMatchMessages({
+        viewerId: CURRENT_USER_ID,
+        match: targetMatch,
+      })
+    ) {
+      return;
+    }
+
     setMatches((prev) =>
       prev.map((m) =>
         m.id === matchId
@@ -135,7 +137,13 @@ export default function App() {
               unread: false,
               messages: [
                 ...m.messages,
-                { id: `msg_${Date.now()}`, sender: 'me', text, time: nowTime() },
+                {
+                  id: `msg_${Date.now()}`,
+                  senderId: CURRENT_USER_ID,
+                  sender: 'me',
+                  text,
+                  time: nowTime(),
+                },
               ],
             }
           : m
@@ -145,12 +153,21 @@ export default function App() {
   };
 
   const handleSelectMatch = (matchId) => {
-    setActiveMatchId(matchId);
     if (matchId) {
+      const targetMatch = matches.find((m) => m.id === matchId);
+      if (
+        !canAccessMatchMessages({
+          viewerId: CURRENT_USER_ID,
+          match: targetMatch,
+        })
+      ) {
+        return;
+      }
       setMatches((prev) =>
         prev.map((m) => (m.id === matchId ? { ...m, unread: false } : m))
       );
     }
+    setActiveMatchId(matchId);
   };
 
   const unreadCount = matches.filter((m) => m.unread).length;
@@ -159,7 +176,7 @@ export default function App() {
     <div className="min-h-screen w-full flex items-center justify-center sm:py-6 sm:px-4">
       {/* Mobile App Shell */}
       <div className="relative w-full h-screen sm:h-[820px] sm:max-h-[92vh] sm:max-w-[400px] bg-[#FFFDF9] sm:rounded-[40px] sm:shadow-[0_24px_70px_-15px_rgba(65,38,24,0.22)] sm:border-[6px] sm:border-[#231B17] overflow-hidden flex flex-col">
-        {/* Top App Bar (only after onboarding, hidden inside active chat room) */}
+        {/* Top App Bar */}
         {userProfile && !(activeTab === 'chat' && activeMatchId) && (
           <header className="px-5 pt-4 pb-2.5 bg-[#FFFDF9] border-b border-[#F2E8DF] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
@@ -170,11 +187,18 @@ export default function App() {
                 Sepette
               </span>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF2EA] text-[11px] font-bold text-[#6B5B51]">
-              <Sparkles className="w-3 h-3 text-[#FF6B4A]" />
-              <span>4 Ürün Modu</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EAF7F1] text-[10px] font-bold text-[#216E50]">
+              <Lock className="w-3 h-3" />
+              <span>Anonim Keşif</span>
             </div>
           </header>
+        )}
+
+        {/* Toast Notification for Pending Likes */}
+        {toast && (
+          <div className="absolute top-16 left-4 right-4 z-50 px-3.5 py-2.5 rounded-2xl bg-[#231B17] text-white text-xs font-semibold shadow-xl animate-pop-in text-center">
+            {toast}
+          </div>
         )}
 
         {/* Main Viewport */}
@@ -188,16 +212,17 @@ export default function App() {
             />
           ) : activeTab === 'discover' ? (
             <DiscoverView
-              profiles={MOCK_PROFILES}
+              baskets={publicBaskets}
               currentIndex={currentIndex}
               onPass={handlePass}
-              onLike={handleLike}
-              onStartProductChat={handleStartProductChat}
+              onLikeBasket={handleLikeBasket}
+              onSendProductLike={handleSendProductLike}
               onResetDeck={() => setCurrentIndex(0)}
             />
           ) : activeTab === 'chat' ? (
             <ChatView
               matches={matches}
+              pendingLikes={pendingLikes}
               activeMatchId={activeMatchId}
               onSelectMatch={handleSelectMatch}
               onSendMessage={handleSendMessage}
@@ -259,7 +284,7 @@ export default function App() {
           </nav>
         )}
 
-        {/* Match Celebration Overlay */}
+        {/* Verified Mutual Match Celebration Overlay */}
         {matchPopup && (
           <div className="absolute inset-0 z-40 bg-[#231B17]/70 backdrop-blur-xs flex items-center justify-center p-6">
             <div className="w-full bg-[#FFFDF9] rounded-[32px] p-6 text-center shadow-2xl animate-pop-in">
@@ -269,7 +294,7 @@ export default function App() {
                   alt="Sen"
                   className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md"
                 />
-                <div className="w-10 h-10 rounded-full bg-[#FF6B4A] text-white flex items-center justify-center z-10 shadow-md">
+                <div className="w-10 h-10 rounded-full bg-[#2E9E72] text-white flex items-center justify-center z-10 shadow-md">
                   <Heart className="w-5 h-5 fill-white" />
                 </div>
                 <img
@@ -279,15 +304,16 @@ export default function App() {
                 />
               </div>
 
-              <span className="inline-block px-3 py-1 rounded-full bg-[#FFF1EC] text-[#FF6B4A] text-[11px] font-extrabold uppercase tracking-wider">
-                Sepetler Eşleşti!
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EAF7F1] text-[#216E50] text-[11px] font-extrabold uppercase tracking-wider">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Karşılıklı Eşleşme Doğrulandı</span>
               </span>
               <h3 className="font-display text-2xl font-bold text-[#231B17] mt-2">
-                {matchPopup.profile.name} ile eşleştin
+                {matchPopup.profile.name} ile eşleştin!
               </h3>
               <p className="text-xs text-[#7A6A60] mt-1.5 leading-relaxed">
-                Sepetinizdeki ürünler birbirini tamamladı. Hemen ilk mesajı
-                atabilirsin!
+                İkiniz de birbirinizin sepetini beğendiniz. Artık profili
+                görebilir ve sohbet edebilirsiniz.
               </p>
 
               <div className="mt-5 space-y-2">

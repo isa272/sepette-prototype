@@ -7,7 +7,7 @@ import {
   Sparkles,
   Check,
   Upload,
-  User,
+  Lock,
 } from 'lucide-react';
 import {
   BASKET_SLOTS,
@@ -20,6 +20,7 @@ const DEMO_PROFILE = {
   age: '26',
   city: 'İstanbul',
   job: 'Dijital Tasarımcı',
+  email: 'deniz@example.com',
   bio: 'İyi kahve, tasarım detayları ve spontane hafta sonu planları.',
   avatar:
     'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80',
@@ -56,13 +57,13 @@ const DEMO_PROFILE = {
 };
 
 export default function OnboardingFlow({ onComplete }) {
-  // step: -1 = welcome, 0 = profile basics, 1..4 = basket slots
   const [step, setStep] = useState(-1);
   const [profile, setProfile] = useState({
     name: '',
     age: '25',
     city: 'İstanbul',
     job: '',
+    email: '',
     bio: '',
     avatar: '',
   });
@@ -108,14 +109,14 @@ export default function OnboardingFlow({ onComplete }) {
   // Welcome Screen
   if (step === -1) {
     return (
-      <div className="flex flex-col h-full bg-gradient-to-b from-[#FFF8F2] via-[#FFFDF9] to-[#FDEEE6] px-6 pt-10 pb-7 justify-between animate-pop-in">
+      <div className="flex flex-col h-full bg-gradient-to-b from-[#FFF8F2] via-[#FFFDF9] to-[#FDEEE6] px-6 pt-9 pb-7 justify-between animate-pop-in">
         <div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#F0DFD3] shadow-xs text-xs font-semibold text-[#C94F32]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Yeni Nesil Tanışma Deneyimi</span>
+            <Lock className="w-3.5 h-3.5" />
+            <span>Anonim Sepet · Eşleşince Profil Açılır</span>
           </div>
 
-          <div className="mt-8 flex items-center gap-3">
+          <div className="mt-7 flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-[#FF6B4A] text-white flex items-center justify-center shadow-lg shadow-[#FF6B4A]/25">
               <ShoppingBag className="w-6 h-6" />
             </div>
@@ -124,28 +125,28 @@ export default function OnboardingFlow({ onComplete }) {
             </h1>
           </div>
 
-          <p className="mt-5 text-[22px] leading-[1.3] font-bold text-[#231B17]">
-            Uzun biyografileri unut.
+          <p className="mt-4 text-[21px] leading-[1.3] font-bold text-[#231B17]">
+            Önce <span className="text-[#FF6B4A]">4 ürününü</span> görsünler,
             <br />
-            <span className="text-[#FF6B4A]">Seni anlatan 4 ürünle</span> tanış.
+            eşleşince seni tanısınlar.
           </p>
 
-          <p className="mt-3 text-sm leading-relaxed text-[#7A6A60]">
-            Günlük rutininden ilk buluşma çantana kadar 4 ürününü sepetine ekle.
-            İnsanlar sepetini incelesin, bir ürüne dokunup sohbeti başlatsın.
+          <p className="mt-2.5 text-xs leading-relaxed text-[#7A6A60]">
+            Keşfet ekranında yalnızca sepetindeki 4 ürün görünür. Adın,
+            fotoğrafın ve profilin sadece karşılıklı eşleştiğin kişiye açılır.
           </p>
 
           {/* Mini 4-slot preview */}
-          <div className="mt-7 grid grid-cols-2 gap-2.5">
+          <div className="mt-6 grid grid-cols-2 gap-2.5">
             {BASKET_SLOTS.map((slot) => (
               <div
                 key={slot.id}
                 className="p-3 rounded-2xl bg-white/85 border border-[#EFE3D8] shadow-xs"
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base">{slot.emoji}</span>
+                  <span className="text-sm">{slot.emoji}</span>
                   <span
-                    className="text-[11px] font-bold uppercase tracking-wide"
+                    className="text-[10px] font-bold uppercase tracking-wide whitespace-nowrap"
                     style={{ color: slot.accent }}
                   >
                     {slot.badge}
@@ -179,7 +180,7 @@ export default function OnboardingFlow({ onComplete }) {
     );
   }
 
-  // Step 0: Basic Profile Info
+  // Step 0: Basic Profile Info (Private until Mutual Match)
   if (step === 0) {
     const canContinue = profile.name.trim().length >= 2;
     return (
@@ -192,19 +193,19 @@ export default function OnboardingFlow({ onComplete }) {
             <ArrowLeft className="w-4 h-4" />
           </button>
           <span className="text-xs font-bold text-[#9A887C] uppercase tracking-wider">
-            Profil Bilgilerin
+            Gizli Profil Bilgilerin
           </span>
           <div className="w-9" />
         </div>
 
-        <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-5 space-y-5">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#231B17]">
-              Önce seni tanıyalım
-            </h2>
-            <p className="text-xs text-[#7A6A60] mt-1">
-              Sepetinin yanında görünecek temel profil kartın.
-            </p>
+        <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
+          <div className="p-3 rounded-2xl bg-[#EAF7F1] text-[#216E50] text-[11px] font-medium flex items-start gap-2">
+            <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              Bu ekrandaki bilgiler keşfette <strong>görünmez</strong>. Yalnızca
+              karşılıklı eşleştiğin kişi adını ve profilini görebilir; e-postan
+              herkese gizlidir.
+            </span>
           </div>
 
           {/* Avatar Picker */}
@@ -212,7 +213,7 @@ export default function OnboardingFlow({ onComplete }) {
             <button
               type="button"
               onClick={() => avatarInputRef.current?.click()}
-              className="relative w-20 h-20 rounded-3xl bg-[#F8EFE7] border-2 border-dashed border-[#DFCBB9] flex flex-col items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:border-[#FF6B4A] transition"
+              className="relative w-18 h-18 rounded-3xl bg-[#F8EFE7] border-2 border-dashed border-[#DFCBB9] flex flex-col items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:border-[#FF6B4A] transition"
             >
               {profile.avatar ? (
                 <img
@@ -236,12 +237,9 @@ export default function OnboardingFlow({ onComplete }) {
               className="hidden"
               onChange={handleAvatarUpload}
             />
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <p className="text-xs font-semibold text-[#3B2E27]">
-                Profil fotoğrafı yükle
-              </p>
-              <p className="text-[11px] text-[#8A786D]">
-                Cihazından seçebilir veya hızlıca örnek kullanabilirsin.
+                Profil fotoğrafı (Eşleşmede açılır)
               </p>
               <button
                 type="button"
@@ -257,7 +255,7 @@ export default function OnboardingFlow({ onComplete }) {
 
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
+              <label className="text-xs font-bold text-[#5C4D44] block mb-1">
                 Adın *
               </label>
               <input
@@ -267,11 +265,11 @@ export default function OnboardingFlow({ onComplete }) {
                   setProfile((p) => ({ ...p, name: e.target.value }))
                 }
                 placeholder="Örn: Deniz"
-                className="w-full px-3.5 py-3 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
+              <label className="text-xs font-bold text-[#5C4D44] block mb-1">
                 Yaşın
               </label>
               <input
@@ -280,14 +278,30 @@ export default function OnboardingFlow({ onComplete }) {
                 onChange={(e) =>
                   setProfile((p) => ({ ...p, age: e.target.value }))
                 }
-                className="w-full px-3.5 py-3 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
               />
             </div>
           </div>
 
+          <div>
+            <label className="text-xs font-bold text-[#5C4D44] flex items-center justify-between mb-1">
+              <span>E-posta (Yalnızca sana özel)</span>
+              <span className="text-[10px] text-[#2E9E72]">Gizli</span>
+            </label>
+            <input
+              type="email"
+              value={profile.email}
+              onChange={(e) =>
+                setProfile((p) => ({ ...p, email: e.target.value }))
+              }
+              placeholder="ornek@mail.com"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
+              <label className="text-xs font-bold text-[#5C4D44] block mb-1">
                 Şehir
               </label>
               <input
@@ -297,11 +311,11 @@ export default function OnboardingFlow({ onComplete }) {
                   setProfile((p) => ({ ...p, city: e.target.value }))
                 }
                 placeholder="İstanbul"
-                className="w-full px-3.5 py-3 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
+              <label className="text-xs font-bold text-[#5C4D44] block mb-1">
                 Meslek / Alan
               </label>
               <input
@@ -311,14 +325,14 @@ export default function OnboardingFlow({ onComplete }) {
                   setProfile((p) => ({ ...p, job: e.target.value }))
                 }
                 placeholder="Örn: Tasarımcı"
-                className="w-full px-3.5 py-3 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
-              Kısa notun (opsiyonel)
+            <label className="text-xs font-bold text-[#5C4D44] block mb-1">
+              Kısa notun (Eşleşmede görünür)
             </label>
             <textarea
               rows={2}
@@ -327,7 +341,7 @@ export default function OnboardingFlow({ onComplete }) {
                 setProfile((p) => ({ ...p, bio: e.target.value }))
               }
               placeholder="Sepetime bakınca beni hemen tanırsın..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm resize-none focus:outline-none focus:border-[#FF6B4A]"
+              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E7DACD] text-sm resize-none focus:outline-none focus:border-[#FF6B4A]"
             />
           </div>
         </div>
@@ -361,7 +375,6 @@ export default function OnboardingFlow({ onComplete }) {
     if (step < 4) {
       setStep(step + 1);
     } else {
-      // Fill fallback images if user didn't upload one
       const finalBasket = basket.map((item, idx) => ({
         ...item,
         image:
@@ -373,10 +386,11 @@ export default function OnboardingFlow({ onComplete }) {
         ...profile,
         name: profile.name.trim() || 'Sen',
         age: profile.age || '25',
+        email: profile.email.trim() || 'gizli@sepette.app',
         job: profile.job.trim() || 'Sepette Üyesi',
         bio:
           profile.bio.trim() ||
-          'Sepetimdeki 4 ürün beni anlatıyor. Birini seçip yaz!',
+          'Sepetimdeki 4 ürün beni anlatıyor. Eşleşince tanışalım!',
         avatar: profile.avatar || DEMO_PROFILE.avatar,
         basket: finalBasket,
       });
@@ -385,7 +399,6 @@ export default function OnboardingFlow({ onComplete }) {
 
   return (
     <div className="flex flex-col h-full bg-[#FFFDF9] animate-pop-in" key={slot.id}>
-      {/* Top Bar + Progress */}
       <div className="px-5 pt-5 pb-3 border-b border-[#F2E8DF]">
         <div className="flex items-center justify-between mb-3">
           <button
@@ -418,7 +431,6 @@ export default function OnboardingFlow({ onComplete }) {
         </div>
       </div>
 
-      {/* Content */}
       <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
         <div
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
@@ -435,14 +447,13 @@ export default function OnboardingFlow({ onComplete }) {
           <p className="text-xs text-[#7A6A60] mt-1">{slot.subtitle}</p>
         </div>
 
-        {/* Photo Upload Area */}
         <div>
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Ürün Fotoğrafı
           </label>
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="relative h-40 w-full rounded-2xl border-2 border-dashed border-[#DFCBB9] bg-[#FAF4EE] overflow-hidden flex flex-col items-center justify-center cursor-pointer hover:border-[#FF6B4A] transition group"
+            className="relative h-38 w-full rounded-2xl border-2 border-dashed border-[#DFCBB9] bg-[#FAF4EE] overflow-hidden flex flex-col items-center justify-center cursor-pointer hover:border-[#FF6B4A] transition"
           >
             {currentItem.image ? (
               <>
@@ -478,7 +489,6 @@ export default function OnboardingFlow({ onComplete }) {
             onChange={(e) => handleProductImageUpload(slotIndex, e)}
           />
 
-          {/* Quick sample photo chips for effortless prototype testing */}
           <div className="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <span className="text-[10px] font-semibold text-[#9A887C] shrink-0">
               Hızlı örnek:
@@ -501,7 +511,6 @@ export default function OnboardingFlow({ onComplete }) {
           </div>
         </div>
 
-        {/* Product Name */}
         <div>
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Ürün Adı *
@@ -515,7 +524,6 @@ export default function OnboardingFlow({ onComplete }) {
           />
         </div>
 
-        {/* Category Pills */}
         <div>
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Kategori
@@ -541,7 +549,6 @@ export default function OnboardingFlow({ onComplete }) {
           </div>
         </div>
 
-        {/* Personal Note */}
         <div>
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Bu ürün hakkında küçük bir not
@@ -556,7 +563,6 @@ export default function OnboardingFlow({ onComplete }) {
         </div>
       </div>
 
-      {/* Footer CTA */}
       <div className="p-5 border-t border-[#F2E8DF] bg-[#FFFDF9]">
         <button
           disabled={!canProceed}

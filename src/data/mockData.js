@@ -79,17 +79,25 @@ export const QUICK_SAMPLE_PHOTOS = {
   ],
 };
 
-export const MOCK_PROFILES = [
+// Sunucu tarafında saklandığı varsayılan tam kayıtlar.
+// Keşfet ekranı bunlara doğrudan erişmez; yalnızca matchService üzerinden anonim sepet alır.
+export const SERVER_USERS = [
   {
-    id: 'p1',
-    name: 'Selin',
-    age: 26,
-    city: 'Kadıköy, İstanbul',
-    job: 'Ürün Tasarımcısı',
-    distance: '3 km uzakta',
-    bio: 'İyi kahve, ikinci el kitapçılar ve pazar sabahı sahil yürüyüşleri. Sepetimdeki her şeyin bir hikayesi var.',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
+    id: 'u_selin',
+    basketId: 'b_1042',
+    anonymousCode: 'Sepet #1042',
     compatibilityTag: 'Kahve & Tasarım uyumu',
+    // Sunucu tarafında bu kullanıcı seni önceden beğenmiş (karşılıklı eşleşme testi için)
+    hasLikedCurrentUser: true,
+    privateProfile: {
+      name: 'Selin',
+      age: 26,
+      city: 'Kadıköy, İstanbul',
+      job: 'Ürün Tasarımcısı',
+      email: 'selin***@example.com',
+      bio: 'İyi kahve, ikinci el kitapçılar ve pazar sabahı sahil yürüyüşleri. Sepetimdeki her şeyin bir hikayesi var.',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
+    },
     basket: [
       {
         slotId: 'daily',
@@ -122,15 +130,21 @@ export const MOCK_PROFILES = [
     ],
   },
   {
-    id: 'p2',
-    name: 'Mert',
-    age: 28,
-    city: 'Beşiktaş, İstanbul',
-    job: 'Yazılım Geliştirici',
-    distance: '5 km uzakta',
-    bio: 'Hafta içi kod, hafta sonu kamp ve plak dinleme. Sepetime bakıp beni 10 saniyede çözebilirsin.',
-    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80',
+    id: 'u_mert',
+    basketId: 'b_2087',
+    anonymousCode: 'Sepet #2087',
     compatibilityTag: 'Müzik & Outdoor ruhu',
+    // Henüz seni beğenmemiş: sen beğenirsen "Bekleyen İstek" olur, sahte eşleşme oluşmaz!
+    hasLikedCurrentUser: false,
+    privateProfile: {
+      name: 'Mert',
+      age: 28,
+      city: 'Beşiktaş, İstanbul',
+      job: 'Yazılım Geliştirici',
+      email: 'mert***@example.com',
+      bio: 'Hafta içi kod, hafta sonu kamp ve plak dinleme. Sepetime bakıp beni 10 saniyede çözebilirsin.',
+      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80',
+    },
     basket: [
       {
         slotId: 'daily',
@@ -163,15 +177,20 @@ export const MOCK_PROFILES = [
     ],
   },
   {
-    id: 'p3',
-    name: 'Defne',
-    age: 25,
-    city: 'Cihangir, İstanbul',
-    job: 'Mimar',
-    distance: '2 km uzakta',
-    bio: 'Seramik atölyeleri, gün batımında koşu ve spontane şehir dışı kaçamaklar.',
-    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
+    id: 'u_defne',
+    basketId: 'b_3194',
+    anonymousCode: 'Sepet #3194',
     compatibilityTag: 'Estetik & Aktif yaşam',
+    hasLikedCurrentUser: true,
+    privateProfile: {
+      name: 'Defne',
+      age: 25,
+      city: 'Cihangir, İstanbul',
+      job: 'Mimar',
+      email: 'defne***@example.com',
+      bio: 'Seramik atölyeleri, gün batımında koşu ve spontane şehir dışı kaçamaklar.',
+      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
+    },
     basket: [
       {
         slotId: 'daily',
@@ -204,15 +223,20 @@ export const MOCK_PROFILES = [
     ],
   },
   {
-    id: 'p4',
-    name: 'Kaan',
-    age: 29,
-    city: 'Moda, İstanbul',
-    job: 'Art Direktör',
-    distance: '4 km uzakta',
-    bio: 'İyi tasarım, acı sos koleksiyonu ve gece sineması. Sepetinde şaşırtıcı bir şey varsa hemen anlaşırız.',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
+    id: 'u_kaan',
+    basketId: 'b_4510',
+    anonymousCode: 'Sepet #4510',
     compatibilityTag: 'Gurme & Yaratıcı',
+    hasLikedCurrentUser: false,
+    privateProfile: {
+      name: 'Kaan',
+      age: 29,
+      city: 'Moda, İstanbul',
+      job: 'Art Direktör',
+      email: 'kaan***@example.com',
+      bio: 'İyi tasarım, acı sos koleksiyonu ve gece sineması. Sepetinde şaşırtıcı bir şey varsa hemen anlaşırız.',
+      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
+    },
     basket: [
       {
         slotId: 'daily',
@@ -246,15 +270,22 @@ export const MOCK_PROFILES = [
   },
 ];
 
-export const INITIAL_MATCHES = [
+// Başlangıçta zaten karşılıklı doğrulanmış 1 örnek eşleşme
+export const INITIAL_VERIFIED_MATCHES = [
   {
-    id: 'm_init_1',
+    id: 'match_verified_1',
+    participants: ['current_user', 'u_ece'],
+    verifiedMutual: true,
+    verifiedAt: '2026-12-25T18:10:00Z',
+    otherUserId: 'u_ece',
+    // Profil yalnızca karşılıklı eşleşme doğrulandığı için erişilebilir
     profile: {
-      id: 'p_elisa',
+      id: 'u_ece',
       name: 'Ece',
       age: 27,
       city: 'Karaköy, İstanbul',
       job: 'İllüstratör',
+      bio: 'Kahveden matchaya geçiş yaptım, suluboya defterimi yanımdan ayırmam.',
       avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80',
       basket: [
         {
@@ -282,8 +313,9 @@ export const INITIAL_MATCHES = [
     messages: [
       {
         id: 'msg1',
+        senderId: 'u_ece',
         sender: 'them',
-        text: 'Sepetindeki ürünler aşırı iyiymiş! Matcha mı yoksa hâlâ kahve tarafında mısın? 😄',
+        text: 'Sepetlerimiz eşleşti! Matcha mı yoksa hâlâ kahve tarafında mısın? 😄',
         time: '21:14',
       },
     ],
