@@ -1,25 +1,29 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
   ShoppingBag,
   ArrowRight,
   ArrowLeft,
   Camera,
-  Sparkles,
   Check,
   Upload,
   Lock,
+  Search,
 } from 'lucide-react';
 import {
   BASKET_SLOTS,
   PRODUCT_CATEGORIES,
-  QUICK_SAMPLE_PHOTOS,
+  GENDER_OPTIONS,
+  MATCH_PREFERENCE_OPTIONS,
+  AUTOCOMPLETE_PRODUCTS,
+  FALLBACK_SLOT_IMAGES,
 } from '../data/mockData';
 
 const DEMO_PROFILE = {
   name: 'Deniz',
   age: '26',
   city: 'İstanbul',
-  job: 'Dijital Tasarımcı',
+  gender: 'Belirtmek istemiyorum',
+  matchPreference: 'Herkes',
   email: 'deniz@example.com',
   bio: 'İyi kahve, tasarım detayları ve spontane hafta sonu planları.',
   avatar:
@@ -30,28 +34,28 @@ const DEMO_PROFILE = {
       name: 'V60 Filtre Kahve Seti',
       category: 'Kahve & Gurme',
       note: 'Sabahları bu olmadan güne başlayamıyorum.',
-      image: QUICK_SAMPLE_PHOTOS.daily[0].url,
+      image: FALLBACK_SLOT_IMAGES.daily,
     },
     {
       slotId: 'essential',
       name: 'Kablosuz Kulaklık',
       category: 'Teknoloji & Ses',
       note: 'Şehirde yürürken kendi dünyamı kuruyorum.',
-      image: QUICK_SAMPLE_PHOTOS.essential[0].url,
+      image: FALLBACK_SLOT_IMAGES.essential,
     },
     {
       slotId: 'hobby',
       name: '35mm Analog Makine',
       category: 'Sanat & Kitap',
       note: 'Hafta sonları yeni sokaklar keşfetmek en büyük hobim.',
-      image: QUICK_SAMPLE_PHOTOS.hobby[0].url,
+      image: FALLBACK_SLOT_IMAGES.hobby,
     },
     {
-      slotId: 'first_date',
-      name: 'İmza Niş Parfüm',
+      slotId: 'current_fav',
+      name: 'Niş Odunsu Parfüm',
       category: 'Bakım & Parfüm',
-      note: 'Güzel bir koku ilk buluşmanın yarısıdır.',
-      image: QUICK_SAMPLE_PHOTOS.first_date[0].url,
+      note: 'Son haftalarda elimden düşmüyor.',
+      image: FALLBACK_SLOT_IMAGES.current_fav,
     },
   ],
 };
@@ -62,7 +66,8 @@ export default function OnboardingFlow({ onComplete }) {
     name: '',
     age: '25',
     city: 'İstanbul',
-    job: '',
+    gender: '',
+    matchPreference: 'Herkes',
     email: '',
     bio: '',
     avatar: '',
@@ -76,6 +81,7 @@ export default function OnboardingFlow({ onComplete }) {
       image: '',
     }))
   );
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const fileInputRef = useRef(null);
   const avatarInputRef = useRef(null);
@@ -106,6 +112,19 @@ export default function OnboardingFlow({ onComplete }) {
     );
   };
 
+  const currentSlotIndex = step >= 1 ? step - 1 : 0;
+  const currentQuery = basket[currentSlotIndex]?.name || '';
+
+  const filteredSuggestions = useMemo(() => {
+    const q = currentQuery.trim().toLocaleLowerCase('tr-TR');
+    if (!q) return AUTOCOMPLETE_PRODUCTS.slice(0, 6);
+    return AUTOCOMPLETE_PRODUCTS.filter(
+      (p) =>
+        p.name.toLocaleLowerCase('tr-TR').includes(q) ||
+        p.category.toLocaleLowerCase('tr-TR').includes(q)
+    ).slice(0, 6);
+  }, [currentQuery]);
+
   // Welcome Screen
   if (step === -1) {
     return (
@@ -113,19 +132,19 @@ export default function OnboardingFlow({ onComplete }) {
         <div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#F0DFD3] shadow-xs text-xs font-semibold text-[#C94F32]">
             <Lock className="w-3.5 h-3.5" />
-            <span>Anonim Sepet · Eşleşince Profil Açılır</span>
+            <span>Önce 4 Ürünün · Eşleşince Profilin</span>
           </div>
 
           <div className="mt-7 flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-[#FF6B4A] text-white flex items-center justify-center shadow-lg shadow-[#FF6B4A]/25">
               <ShoppingBag className="w-6 h-6" />
             </div>
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[#231B17]">
+            <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#231B17]">
               Sepette
             </h1>
           </div>
 
-          <p className="mt-4 text-[21px] leading-[1.3] font-bold text-[#231B17]">
+          <p className="mt-4 text-[21px] leading-[1.3] font-extrabold text-[#231B17]">
             Önce <span className="text-[#FF6B4A]">4 ürününü</span> görsünler,
             <br />
             eşleşince seni tanısınlar.
@@ -180,7 +199,7 @@ export default function OnboardingFlow({ onComplete }) {
     );
   }
 
-  // Step 0: Basic Profile Info (Private until Mutual Match)
+  // Step 0: Profile Info
   if (step === 0) {
     const canContinue = profile.name.trim().length >= 2;
     return (
@@ -192,22 +211,11 @@ export default function OnboardingFlow({ onComplete }) {
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-bold text-[#9A887C] uppercase tracking-wider">
-            Gizli Profil Bilgilerin
-          </span>
+          <span className="text-sm font-extrabold text-[#231B17]">Profil</span>
           <div className="w-9" />
         </div>
 
         <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
-          <div className="p-3 rounded-2xl bg-[#EAF7F1] text-[#216E50] text-[11px] font-medium flex items-start gap-2">
-            <Lock className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>
-              Bu ekrandaki bilgiler keşfette <strong>görünmez</strong>. Yalnızca
-              karşılıklı eşleştiğin kişi adını ve profilini görebilir; e-postan
-              herkese gizlidir.
-            </span>
-          </div>
-
           {/* Avatar Picker */}
           <div className="flex items-center gap-4">
             <button
@@ -238,8 +246,8 @@ export default function OnboardingFlow({ onComplete }) {
               onChange={handleAvatarUpload}
             />
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-[#3B2E27]">
-                Profil fotoğrafı (Eşleşmede açılır)
+              <p className="text-xs font-bold text-[#3B2E27]">
+                Profil fotoğrafı
               </p>
               <button
                 type="button"
@@ -253,6 +261,7 @@ export default function OnboardingFlow({ onComplete }) {
             </div>
           </div>
 
+          {/* Name & Age */}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
               <label className="text-xs font-bold text-[#5C4D44] block mb-1">
@@ -283,10 +292,83 @@ export default function OnboardingFlow({ onComplete }) {
             </div>
           </div>
 
+          {/* City */}
+          <div>
+            <label className="text-xs font-bold text-[#5C4D44] block mb-1">
+              Şehir
+            </label>
+            <input
+              type="text"
+              value={profile.city}
+              onChange={(e) =>
+                setProfile((p) => ({ ...p, city: e.target.value }))
+              }
+              placeholder="İstanbul"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
+            />
+          </div>
+
+          {/* Gender */}
+          <div>
+            <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
+              Cinsiyetini seç
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {GENDER_OPTIONS.map((option) => {
+                const selected = profile.gender === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() =>
+                      setProfile((p) => ({ ...p, gender: option }))
+                    }
+                    className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      selected
+                        ? 'bg-[#231B17] text-white border-[#231B17] shadow-xs'
+                        : 'bg-white text-[#5C4D44] border-[#E7DACD] hover:border-[#FF6B4A]'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Match Preference */}
+          <div>
+            <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
+              Kimlerle eşleşmek istersin?
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {MATCH_PREFERENCE_OPTIONS.map((option) => {
+                const selected = profile.matchPreference === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() =>
+                      setProfile((p) => ({ ...p, matchPreference: option }))
+                    }
+                    className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      selected
+                        ? 'bg-[#FF6B4A] text-white border-[#FF6B4A] shadow-xs'
+                        : 'bg-white text-[#5C4D44] border-[#E7DACD] hover:border-[#FF6B4A]'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Email */}
           <div>
             <label className="text-xs font-bold text-[#5C4D44] flex items-center justify-between mb-1">
-              <span>E-posta (Yalnızca sana özel)</span>
-              <span className="text-[10px] text-[#2E9E72]">Gizli</span>
+              <span>E-posta</span>
+              <span className="text-[10px] text-[#8A786D]">Yalnızca sana özel</span>
             </label>
             <input
               type="email"
@@ -299,40 +381,10 @@ export default function OnboardingFlow({ onComplete }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-bold text-[#5C4D44] block mb-1">
-                Şehir
-              </label>
-              <input
-                type="text"
-                value={profile.city}
-                onChange={(e) =>
-                  setProfile((p) => ({ ...p, city: e.target.value }))
-                }
-                placeholder="İstanbul"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-[#5C4D44] block mb-1">
-                Meslek / Alan
-              </label>
-              <input
-                type="text"
-                value={profile.job}
-                onChange={(e) =>
-                  setProfile((p) => ({ ...p, job: e.target.value }))
-                }
-                placeholder="Örn: Tasarımcı"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
-              />
-            </div>
-          </div>
-
+          {/* Short Bio */}
           <div>
             <label className="text-xs font-bold text-[#5C4D44] block mb-1">
-              Kısa notun (Eşleşmede görünür)
+              Kısa notun
             </label>
             <textarea
               rows={2}
@@ -356,7 +408,7 @@ export default function OnboardingFlow({ onComplete }) {
                 : 'bg-[#EDE3D9] text-[#A8978A] cursor-not-allowed'
             }`}
           >
-            <span>4 Ürünlük Sepetine Geç</span>
+            <span>Sepetini Oluştur</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -368,26 +420,25 @@ export default function OnboardingFlow({ onComplete }) {
   const slotIndex = step - 1;
   const slot = BASKET_SLOTS[slotIndex];
   const currentItem = basket[slotIndex];
-  const samplePhotos = QUICK_SAMPLE_PHOTOS[slot.id] || [];
   const canProceed = currentItem.name.trim().length >= 2;
 
   const handleNext = () => {
+    setShowSuggestions(false);
     if (step < 4) {
       setStep(step + 1);
     } else {
       const finalBasket = basket.map((item, idx) => ({
         ...item,
         image:
-          item.image ||
-          QUICK_SAMPLE_PHOTOS[BASKET_SLOTS[idx].id]?.[0]?.url ||
-          '',
+          item.image || FALLBACK_SLOT_IMAGES[BASKET_SLOTS[idx].id] || '',
       }));
       onComplete({
         ...profile,
         name: profile.name.trim() || 'Sen',
         age: profile.age || '25',
+        gender: profile.gender || 'Belirtmek istemiyorum',
+        matchPreference: profile.matchPreference || 'Herkes',
         email: profile.email.trim() || 'gizli@sepette.app',
-        job: profile.job.trim() || 'Sepette Üyesi',
         bio:
           profile.bio.trim() ||
           'Sepetimdeki 4 ürün beni anlatıyor. Eşleşince tanışalım!',
@@ -398,11 +449,18 @@ export default function OnboardingFlow({ onComplete }) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#FFFDF9] animate-pop-in" key={slot.id}>
+    <div
+      className="flex flex-col h-full bg-[#FFFDF9] animate-pop-in"
+      key={slot.id}
+    >
+      {/* Top Bar + Progress (No Percentage) */}
       <div className="px-5 pt-5 pb-3 border-b border-[#F2E8DF]">
         <div className="flex items-center justify-between mb-3">
           <button
-            onClick={() => setStep(step - 1)}
+            onClick={() => {
+              setShowSuggestions(false);
+              setStep(step - 1);
+            }}
             className="w-9 h-9 rounded-full bg-[#F6EFE8] flex items-center justify-center text-[#5C4D44] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -413,9 +471,7 @@ export default function OnboardingFlow({ onComplete }) {
               Sepet Ürünü {step} / 4
             </span>
           </div>
-          <div className="w-9 text-right text-xs font-bold text-[#FF6B4A]">
-            {step * 25}%
-          </div>
+          <div className="w-9" />
         </div>
 
         <div className="flex gap-1.5">
@@ -431,6 +487,7 @@ export default function OnboardingFlow({ onComplete }) {
         </div>
       </div>
 
+      {/* Form Content */}
       <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
         <div
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
@@ -441,12 +498,13 @@ export default function OnboardingFlow({ onComplete }) {
         </div>
 
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#231B17] leading-tight">
+          <h2 className="font-display text-2xl font-extrabold text-[#231B17] leading-tight">
             {slot.title}
           </h2>
           <p className="text-xs text-[#7A6A60] mt-1">{slot.subtitle}</p>
         </div>
 
+        {/* Photo Upload (No Quick Sample Chips) */}
         <div>
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Ürün Fotoğrafı
@@ -488,42 +546,56 @@ export default function OnboardingFlow({ onComplete }) {
             className="hidden"
             onChange={(e) => handleProductImageUpload(slotIndex, e)}
           />
-
-          <div className="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span className="text-[10px] font-semibold text-[#9A887C] shrink-0">
-              Hızlı örnek:
-            </span>
-            {samplePhotos.map((sample) => (
-              <button
-                key={sample.label}
-                type="button"
-                onClick={() => {
-                  updateBasketItem(slotIndex, 'image', sample.url);
-                  if (!currentItem.name) {
-                    updateBasketItem(slotIndex, 'name', sample.label);
-                  }
-                }}
-                className="px-2.5 py-1 rounded-full bg-white border border-[#E7DACD] hover:border-[#FF6B4A] text-[11px] font-semibold text-[#5C4D44] shrink-0 transition cursor-pointer"
-              >
-                {sample.label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div>
+        {/* Product Name Autocomplete Search Input */}
+        <div className="relative">
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Ürün Adı *
           </label>
-          <input
-            type="text"
-            value={currentItem.name}
-            onChange={(e) => updateBasketItem(slotIndex, 'name', e.target.value)}
-            placeholder={slot.placeholder}
-            className="w-full px-3.5 py-3 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
-          />
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#9A887C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={currentItem.name}
+              onFocus={() => setShowSuggestions(true)}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
+              onChange={(e) => {
+                updateBasketItem(slotIndex, 'name', e.target.value);
+                setShowSuggestions(true);
+              }}
+              placeholder="Ürün ara veya adını yaz..."
+              className="w-full pl-10 pr-3.5 py-3 rounded-xl bg-white border border-[#E7DACD] text-sm focus:outline-none focus:border-[#FF6B4A]"
+            />
+          </div>
+
+          {showSuggestions && filteredSuggestions.length > 0 && (
+            <div className="absolute left-0 right-0 mt-1.5 z-20 rounded-2xl bg-white border border-[#E7DACD] shadow-xl overflow-hidden max-h-48 overflow-y-auto no-scrollbar">
+              {filteredSuggestions.map((suggestion) => (
+                <button
+                  key={suggestion.name}
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    updateBasketItem(slotIndex, 'name', suggestion.name);
+                    updateBasketItem(slotIndex, 'category', suggestion.category);
+                    setShowSuggestions(false);
+                  }}
+                  className="w-full px-3.5 py-2.5 text-left hover:bg-[#FFF6F2] transition flex items-center justify-between gap-2 border-b border-[#F6EFE8] last:border-b-0 cursor-pointer"
+                >
+                  <span className="text-xs font-bold text-[#231B17] truncate">
+                    {suggestion.name}
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#8A786D] shrink-0">
+                    {suggestion.category}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
+        {/* Category Pills */}
         <div>
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Kategori
@@ -549,6 +621,7 @@ export default function OnboardingFlow({ onComplete }) {
           </div>
         </div>
 
+        {/* Personal Note */}
         <div>
           <label className="text-xs font-bold text-[#5C4D44] block mb-1.5">
             Bu ürün hakkında küçük bir not

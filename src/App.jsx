@@ -3,7 +3,6 @@ import {
   Compass,
   MessageCircle,
   ShoppingBag,
-  Lock,
   Heart,
   ShieldCheck,
 } from 'lucide-react';
@@ -22,7 +21,7 @@ import {
 const AUTO_REPLIES = [
   'Bunu fark etmene çok sevindim! Senin sepetinde en çok ne dikkat çekiyor? 😄',
   'Haha evet, o ürün olmadan günüm gerçekten eksik kalıyor. Bir kahvede konuşalım mı?',
-  'İyi yakaladın! İlk buluşmada yanıma getireyim istersen ✨',
+  'İyi yakaladın! Detaylarını anlatayım istersen ✨',
 ];
 
 export default function App() {
@@ -35,7 +34,6 @@ export default function App() {
   const [matchPopup, setMatchPopup] = useState(null);
   const [toast, setToast] = useState(null);
 
-  // Keşfet yalnızca anonim 4 ürünlük sepetleri alır (ad, e-posta, profil yok)
   const publicBaskets = useMemo(() => getPublicAnonymousBaskets(), []);
 
   const showToast = (message) => {
@@ -70,22 +68,22 @@ export default function App() {
         return [result.pendingLike, ...prev];
       });
       showToast(
-        `${result.pendingLike.anonymousCode} için beğeni gönderildi. Karşılıklı onay bekleniyor 🔒`
+        `${result.pendingLike.basketTitle} için beğeni gönderildi. Karşılıklı onay bekleniyor.`
       );
     }
     setCurrentIndex((i) => i + 1);
   };
 
-  const handleLikeBasket = (anonymousBasket) => {
+  const handleLikeBasket = (basket) => {
     const result = submitBasketLike({
-      basketId: anonymousBasket.basketId,
+      basketId: basket.basketId,
     });
     processLikeResult(result);
   };
 
-  const handleSendProductLike = (anonymousBasket, product, note) => {
+  const handleSendProductLike = (basket, product, note) => {
     const result = submitBasketLike({
-      basketId: anonymousBasket.basketId,
+      basketId: basket.basketId,
       product,
       note,
     });
@@ -176,20 +174,16 @@ export default function App() {
     <div className="min-h-screen w-full flex items-center justify-center sm:py-6 sm:px-4">
       {/* Mobile App Shell */}
       <div className="relative w-full h-screen sm:h-[820px] sm:max-h-[92vh] sm:max-w-[400px] bg-[#FFFDF9] sm:rounded-[40px] sm:shadow-[0_24px_70px_-15px_rgba(65,38,24,0.22)] sm:border-[6px] sm:border-[#231B17] overflow-hidden flex flex-col">
-        {/* Top App Bar */}
+        {/* Top App Bar (Clean, no "Anonim Keşif" badge) */}
         {userProfile && !(activeTab === 'chat' && activeMatchId) && (
           <header className="px-5 pt-4 pb-2.5 bg-[#FFFDF9] border-b border-[#F2E8DF] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-[#FF6B4A] text-white flex items-center justify-center shadow-xs">
                 <ShoppingBag className="w-4 h-4" />
               </div>
-              <span className="font-display text-xl font-bold text-[#231B17] tracking-tight">
+              <span className="font-display text-xl font-extrabold text-[#231B17] tracking-tight">
                 Sepette
               </span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EAF7F1] text-[10px] font-bold text-[#216E50]">
-              <Lock className="w-3 h-3" />
-              <span>Anonim Keşif</span>
             </div>
           </header>
         )}
@@ -306,9 +300,9 @@ export default function App() {
 
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EAF7F1] text-[#216E50] text-[11px] font-extrabold uppercase tracking-wider">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Karşılıklı Eşleşme Doğrulandı</span>
+                <span>Karşılıklı Eşleşme</span>
               </span>
-              <h3 className="font-display text-2xl font-bold text-[#231B17] mt-2">
+              <h3 className="font-display text-2xl font-extrabold text-[#231B17] mt-2">
                 {matchPopup.profile.name} ile eşleştin!
               </h3>
               <p className="text-xs text-[#7A6A60] mt-1.5 leading-relaxed">

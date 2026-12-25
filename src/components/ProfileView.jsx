@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ShoppingBag,
   MapPin,
-  Briefcase,
   RotateCcw,
   Lock,
   ShieldCheck,
@@ -15,7 +14,7 @@ export default function ProfileView({ userProfile, onRestartOnboarding }) {
 
   return (
     <div className="h-full overflow-y-auto no-scrollbar bg-[#FFFDF9] px-4 pt-4 pb-8">
-      {/* Owner-Only Private Profile Card */}
+      {/* Owner-Only Profile Card */}
       <div className="p-4 rounded-3xl bg-white border border-[#EFE3D8] shadow-xs">
         <div className="flex items-center justify-between mb-3">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF7F1] text-[#216E50] text-[10px] font-bold">
@@ -31,18 +30,17 @@ export default function ProfileView({ userProfile, onRestartOnboarding }) {
             className="w-16 h-16 rounded-2xl object-cover border border-[#EFE3D8] shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-xl font-bold text-[#231B17]">
+            <h2 className="font-display text-xl font-extrabold text-[#231B17]">
               {userProfile.name}, {userProfile.age}
             </h2>
             <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] text-[#7A6A60]">
               <span className="inline-flex items-center gap-1">
-                <Briefcase className="w-3 h-3" />
-                {userProfile.job}
-              </span>
-              <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3 h-3" />
                 {userProfile.city}
               </span>
+              {userProfile.matchPreference && (
+                <span>· Tercih: {userProfile.matchPreference}</span>
+              )}
             </div>
             <p className="mt-1.5 text-xs text-[#5C4D44] leading-snug">
               {userProfile.bio}
@@ -68,7 +66,7 @@ export default function ProfileView({ userProfile, onRestartOnboarding }) {
         <div className="flex items-center gap-2">
           <ShoppingBag className="w-4 h-4 text-[#FF6B4A]" />
           <h3 className="text-sm font-extrabold text-[#231B17]">
-            Anonim Sepetim (4 Ürün)
+            Sepetimdeki 4 Ürün
           </h3>
         </div>
         <button

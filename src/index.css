@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
+  html,
+  body,
+  button,
+  input,
+  textarea,
+  select {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
     background: radial-gradient(circle at 15% 15%, #FFF6EC 0%, #F4ECE3 45%, #EAE0D5 100%);
     color: #231B17;
     margin: 0;
@@ -10,7 +18,8 @@
 }
 
 .font-display {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
 }
 
 /* Custom subtle scrollbar inside phone frame */
@@ -20,11 +29,6 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
 }
 
 @keyframes popIn {

@@ -1,17 +1,5 @@
 import { SERVER_USERS } from '../data/mockData';
 
-/**
- * Gizlilik & Eşleşme Erişim Kontrol Katmanı (Prototip Simülasyonu)
- *
- * Gerçek backend'de (ör. Supabase Postgres RLS + RPC fonksiyonu) bu kurallar
- * sunucu tarafında zorunlu tutulur:
- * 1. Sepetler: Yalnızca 4 ürün ve anonim sepet kodu döner; isim, e-posta, fotoğraf, bio gizlidir.
- * 2. Profiller: Yalnızca profil sahibi veya karşılıklı eşleşen kişi okuyabilir.
- * 3. Mesajlar: Yalnızca doğrulanmış eşleşmenin iki tarafı okuyabilir/yazabilir.
- * 4. Eşleşmeler: İstemci doğrudan eşleşme oluşturamaz; yalnızca iki taraf da beğeni gönderdiğinde
- *    sunucu işlemi (verifyAndCreateMutualMatch) karşılıklı eşleşme kaydı açar.
- */
-
 export const CURRENT_USER_ID = 'current_user';
 
 const nowTime = () =>
@@ -22,21 +10,20 @@ const nowTime = () =>
 
 /**
  * 1. Anonim Sepet Projeksiyonu
- * Kişisel hiçbir veriyi (ad, e-posta, avatar, şehir, meslek, bio) içermez.
+ * Kişisel hiçbir veriyi (ad, e-posta, avatar, şehir, bio) içermez;
+ * yalnızca ürünleri özetleyen sıcak sepet başlığı ve 4 ürünü döner.
  */
 export function getPublicAnonymousBaskets() {
   return SERVER_USERS.map((u) => ({
     basketId: u.basketId,
-    anonymousCode: u.anonymousCode,
+    basketTitle: u.basketTitle,
     compatibilityTag: u.compatibilityTag,
     basket: u.basket,
   }));
 }
 
 /**
- * 4. Güvenli Eşleşme Doğrulaması (Tek taraflı beğeni → Sunucu kontrolü)
- * Kullanıcı doğrudan "match" üretemez; sadece bir sepete beğeni/not gönderir.
- * Eğer sunucu tarafında karşı taraf da seni önceden beğendiyse karşılıklı eşleşme doğrulanır.
+ * 4. Güvenli Eşleşme Doğrulaması
  */
 export function submitBasketLike({ basketId, product = null, note = '' }) {
   const targetUser = SERVER_USERS.find((u) => u.basketId === basketId);
@@ -44,7 +31,6 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
     return { status: 'error', reason: 'Sepet bulunamadı.' };
   }
 
-  // Sunucu tarafı karşılıklı beğeni doğrulaması
   if (targetUser.hasLikedCurrentUser) {
     const initialMessages = [];
     if (note.trim()) {
@@ -65,7 +51,6 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
       });
     }
 
-    // E-posta gibi tamamen özel alanlar eşleşen kişiye bile açılmaz
     const { email: _hiddenEmail, ...matchSafeProfile } =
       targetUser.privateProfile;
 
@@ -89,13 +74,12 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
     };
   }
 
-  // Karşı taraf henüz beğenmediyse: profil ve mesajlaşma KİLİTLİ kalır!
   return {
     status: 'pending',
     pendingLike: {
       id: `like_${Date.now()}`,
       basketId: targetUser.basketId,
-      anonymousCode: targetUser.anonymousCode,
+      basketTitle: targetUser.basketTitle,
       compatibilityTag: targetUser.compatibilityTag,
       product: product || targetUser.basket[0],
       note: note.trim() || 'Sepetini beğendi',
@@ -104,10 +88,6 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
   };
 }
 
-/**
- * 2. Profil Erişim Kontrolü
- * Yalnızca profil sahibi veya doğrulanmış karşılıklı eşleşme varsa erişim verir.
- */
 export function canAccessProfile({ viewerId, targetUserId, verifiedMatches }) {
   if (viewerId === targetUserId) return true;
   return verifiedMatches.some(
@@ -118,10 +98,6 @@ export function canAccessProfile({ viewerId, targetUserId, verifiedMatches }) {
   );
 }
 
-/**
- * 3. Mesaj Erişim Kontrolü
- * Yalnızca doğrulanmış eşleşmedeki iki katılımcı okuyabilir ve yazabilir.
- */
 export function canAccessMatchMessages({ viewerId, match }) {
   if (!match || !match.verifiedMutual) return false;
   return (

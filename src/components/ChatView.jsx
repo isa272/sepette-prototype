@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Clock,
   MapPin,
-  Briefcase,
   X,
 } from 'lucide-react';
 import {
@@ -168,14 +167,14 @@ export default function ChatView({
           </button>
         </div>
 
-        {/* Unlocked Matched Profile Modal */}
+        {/* Unlocked Matched Profile Modal (Name, Age, City, Bio only — no job, no email warning) */}
         {viewingProfile && (
           <div className="absolute inset-0 z-30 bg-black/50 backdrop-blur-[2px] flex items-end">
             <div className="w-full max-h-[85%] overflow-y-auto no-scrollbar bg-[#FFFDF9] rounded-t-[30px] p-5 shadow-2xl animate-pop-in">
               <div className="flex items-center justify-between mb-3">
                 <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#2E9E72]">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Eşleşmeyle Açılan Profil</span>
+                  <span>Profil</span>
                 </span>
                 <button
                   onClick={() => setViewingProfile(null)}
@@ -192,32 +191,21 @@ export default function ChatView({
                   className="w-18 h-18 rounded-2xl object-cover border border-[#EFE3D8]"
                 />
                 <div>
-                  <h4 className="font-display text-xl font-bold text-[#231B17]">
+                  <h4 className="font-display text-xl font-extrabold text-[#231B17]">
                     {viewingProfile.name}, {viewingProfile.age}
                   </h4>
-                  <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-[#7A6A60]">
-                    <span className="inline-flex items-center gap-1">
-                      <Briefcase className="w-3 h-3" />
-                      {viewingProfile.job}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />
-                      {viewingProfile.city}
-                    </span>
+                  <div className="mt-1 flex items-center gap-1 text-xs text-[#7A6A60] font-medium">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>{viewingProfile.city}</span>
                   </div>
                 </div>
               </div>
 
               {viewingProfile.bio && (
-                <p className="mt-3 text-xs text-[#5C4D44] leading-relaxed bg-[#FAF4EE] p-3 rounded-2xl">
+                <p className="mt-4 text-xs text-[#5C4D44] leading-relaxed bg-[#FAF4EE] p-3.5 rounded-2xl">
                   {viewingProfile.bio}
                 </p>
               )}
-
-              <p className="mt-3 text-[11px] text-[#8A786D]">
-                E-posta gibi özel hesap bilgileri eşleşen kişilere dahi
-                gösterilmez.
-              </p>
             </div>
           </div>
         )}
@@ -230,16 +218,16 @@ export default function ChatView({
     <div className="flex flex-col h-full bg-[#FFFDF9] px-4 pt-4 pb-6 overflow-y-auto no-scrollbar">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#231B17]">
+          <h2 className="font-display text-2xl font-extrabold text-[#231B17]">
             Sohbetler
           </h2>
           <p className="text-xs text-[#7A6A60]">
-            Sadece karşılıklı doğrulanmış eşleşmeler açılır
+            Karşılıklı eşleşmelerin burada açılır
           </p>
         </div>
       </div>
 
-      {/* Segmented Switch: Verified Matches vs Pending One-Way Likes */}
+      {/* Segmented Switch */}
       <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#F3EAE1] mb-4">
         <button
           onClick={() => setSubTab('matches')}
@@ -273,8 +261,8 @@ export default function ChatView({
               Henüz karşılıklı eşleşme yok
             </p>
             <p className="text-xs text-[#7A6A60] mt-1">
-              Keşfet sekmesinde anonim sepetleri beğen; karşılıklı onay
-              olduğunda profil ve sohbet açılır!
+              Keşfet sekmesinde sepetleri beğen; karşılıklı onay olduğunda
+              profil ve sohbet açılır!
             </p>
           </div>
         ) : (
@@ -336,8 +324,8 @@ export default function ChatView({
             Bekleyen beğeni isteğin yok
           </p>
           <p className="text-xs text-[#7A6A60] mt-1">
-            Beğendiğin ancak henüz karşılıklı onaylanmamış anonim sepetler
-            burada kilitli olarak görünür.
+            Beğendiğin ancak henüz karşılıklı onaylanmamış sepetler burada
+            görünür.
           </p>
         </div>
       ) : (
@@ -354,12 +342,12 @@ export default function ChatView({
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-[#231B17]">
-                    {item.anonymousCode}
+                  <span className="text-xs font-extrabold text-[#231B17] truncate">
+                    {item.basketTitle}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#8A786D] bg-[#F6EFE8] px-2 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#8A786D] bg-[#F6EFE8] px-2 py-0.5 rounded-full shrink-0">
                     <Lock className="w-2.5 h-2.5" />
-                    <span>Onay bekleniyor</span>
+                    <span>Bekliyor</span>
                   </span>
                 </div>
                 <p className="text-[11px] font-semibold text-[#C94F32] truncate mt-0.5">
