@@ -46,7 +46,7 @@ export const CATALOG_PRODUCTS = [
     id: 'cat_castiron',
     name: 'Döküm Demir Tava',
     category: 'Kahve & Gurme',
-    image: 'https://images.unsplash.com/photo-1584990347449-a42b3c253139?auto=format&fit=crop&w=500&q=80',
+    image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=500&q=80',
   },
   {
     id: 'cat_headphones',
@@ -325,7 +325,7 @@ export const SERVER_USERS = [
         name: 'Döküm Demir Tava',
         category: 'Kahve & Gurme',
         note: 'Evde arkadaşlar için yeni tarifler denemek en sevdiğim terapi.',
-        image: 'https://images.unsplash.com/photo-1584990347449-a42b3c253139?auto=format&fit=crop&w=600&q=80',
+        image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
       },
       {
         id: 'p4_4',
