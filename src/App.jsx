@@ -13,7 +13,7 @@ import ProfileView from './components/ProfileView';
 import { INITIAL_VERIFIED_MATCHES } from './data/mockData';
 import {
   CURRENT_USER_ID,
-  getPublicAnonymousBaskets,
+  getPublicBaskets,
   submitBasketLike,
   canAccessMatchMessages,
 } from './services/matchService';
@@ -26,6 +26,7 @@ const AUTO_REPLIES = [
 
 export default function App() {
   const [userProfile, setUserProfile] = useState(null);
+  const [editModeStep, setEditModeStep] = useState(null); // null | 0 (edit profile) | 1 (edit basket)
   const [activeTab, setActiveTab] = useState('discover'); // 'discover' | 'chat' | 'profile'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [matches, setMatches] = useState(INITIAL_VERIFIED_MATCHES);
@@ -34,7 +35,7 @@ export default function App() {
   const [matchPopup, setMatchPopup] = useState(null);
   const [toast, setToast] = useState(null);
 
-  const publicBaskets = useMemo(() => getPublicAnonymousBaskets(), []);
+  const publicBaskets = useMemo(() => getPublicBaskets(), []);
 
   const showToast = (message) => {
     setToast(message);
@@ -169,13 +170,14 @@ export default function App() {
   };
 
   const unreadCount = matches.filter((m) => m.unread).length;
+  const isShowingOnboarding = !userProfile || editModeStep !== null;
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center sm:py-6 sm:px-4">
       {/* Mobile App Shell */}
       <div className="relative w-full h-screen sm:h-[820px] sm:max-h-[92vh] sm:max-w-[400px] bg-[#FFFDF9] sm:rounded-[40px] sm:shadow-[0_24px_70px_-15px_rgba(65,38,24,0.22)] sm:border-[6px] sm:border-[#231B17] overflow-hidden flex flex-col">
-        {/* Top App Bar (Clean, no "Anonim Keşif" badge) */}
-        {userProfile && !(activeTab === 'chat' && activeMatchId) && (
+        {/* Top App Bar */}
+        {!isShowingOnboarding && !(activeTab === 'chat' && activeMatchId) && (
           <header className="px-5 pt-4 pb-2.5 bg-[#FFFDF9] border-b border-[#F2E8DF] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-[#FF6B4A] text-white flex items-center justify-center shadow-xs">
@@ -188,7 +190,7 @@ export default function App() {
           </header>
         )}
 
-        {/* Toast Notification for Pending Likes */}
+        {/* Toast Notification */}
         {toast && (
           <div className="absolute top-16 left-4 right-4 z-50 px-3.5 py-2.5 rounded-2xl bg-[#231B17] text-white text-xs font-semibold shadow-xl animate-pop-in text-center">
             {toast}
@@ -197,11 +199,23 @@ export default function App() {
 
         {/* Main Viewport */}
         <main className="flex-1 min-h-0 relative overflow-hidden">
-          {!userProfile ? (
+          {isShowingOnboarding ? (
             <OnboardingFlow
+              key={editModeStep === null ? 'onboarding' : `edit_${editModeStep}`}
+              initialProfile={editModeStep !== null ? userProfile : null}
+              initialStep={editModeStep !== null ? editModeStep : -1}
+              onCancelEdit={
+                editModeStep !== null ? () => setEditModeStep(null) : null
+              }
               onComplete={(profileData) => {
                 setUserProfile(profileData);
-                setActiveTab('discover');
+                if (editModeStep !== null) {
+                  setEditModeStep(null);
+                  setActiveTab('profile');
+                  showToast('Değişikliklerin kaydedildi!');
+                } else {
+                  setActiveTab('discover');
+                }
               }}
             />
           ) : activeTab === 'discover' ? (
@@ -224,16 +238,14 @@ export default function App() {
           ) : (
             <ProfileView
               userProfile={userProfile}
-              onRestartOnboarding={() => {
-                setUserProfile(null);
-                setActiveMatchId(null);
-              }}
+              onEditProfile={() => setEditModeStep(0)}
+              onEditBasket={() => setEditModeStep(1)}
             />
           )}
         </main>
 
         {/* Bottom Navigation Bar */}
-        {userProfile && !(activeTab === 'chat' && activeMatchId) && (
+        {!isShowingOnboarding && !(activeTab === 'chat' && activeMatchId) && (
           <nav className="px-6 py-2.5 bg-white border-t border-[#F2E8DF] flex items-center justify-around shrink-0">
             <button
               onClick={() => setActiveTab('discover')}
@@ -293,7 +305,7 @@ export default function App() {
                 </div>
                 <img
                   src={matchPopup.profile.avatar}
-                  alt={matchPopup.profile.name}
+                  alt={matchPopup.profile.displayName}
                   className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md"
                 />
               </div>
@@ -303,11 +315,11 @@ export default function App() {
                 <span>Karşılıklı Eşleşme</span>
               </span>
               <h3 className="font-display text-2xl font-extrabold text-[#231B17] mt-2">
-                {matchPopup.profile.name} ile eşleştin!
+                {matchPopup.profile.displayName} ile eşleştin!
               </h3>
               <p className="text-xs text-[#7A6A60] mt-1.5 leading-relaxed">
-                İkiniz de birbirinizin sepetini beğendiniz. Artık profili
-                görebilir ve sohbet edebilirsiniz.
+                İkiniz de birbirinizin sepetini beğendiniz. Artık sohbet
+                edebilirsiniz.
               </p>
 
               <div className="mt-5 space-y-2">

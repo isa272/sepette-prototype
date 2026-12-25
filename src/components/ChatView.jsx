@@ -75,16 +75,16 @@ export default function ChatView({
             >
               <img
                 src={activeMatch.profile.avatar}
-                alt={activeMatch.profile.name}
+                alt={activeMatch.profile.displayName}
                 className="w-10 h-10 rounded-full object-cover border border-[#EFE3D8] shrink-0"
               />
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-[#231B17] group-hover:text-[#FF6B4A] transition truncate">
-                  {activeMatch.profile.name}, {activeMatch.profile.age}
+                  {activeMatch.profile.displayName}, {activeMatch.profile.age}
                 </h3>
                 <p className="text-[10px] text-[#2E9E72] font-semibold flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
-                  <span>Doğrulanmış Eşleşme · Profili gör</span>
+                  <span>Profili gör</span>
                 </p>
               </div>
             </button>
@@ -112,13 +112,6 @@ export default function ChatView({
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-3">
-          <div className="text-center">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F6EFE8] text-[10px] font-semibold text-[#7A6A60]">
-              <Lock className="w-3 h-3" />
-              <span>Yalnızca ikiniz okuyabilir ve yazabilirsiniz</span>
-            </span>
-          </div>
-
           {activeMatch.messages.map((msg) => {
             const isMe = msg.sender === 'me';
             return (
@@ -167,14 +160,13 @@ export default function ChatView({
           </button>
         </div>
 
-        {/* Unlocked Matched Profile Modal (Name, Age, City, Bio only — no job, no email warning) */}
+        {/* Matched User Profile Modal (Only shared fields: displayName, age, city, bio, basket) */}
         {viewingProfile && (
           <div className="absolute inset-0 z-30 bg-black/50 backdrop-blur-[2px] flex items-end">
             <div className="w-full max-h-[85%] overflow-y-auto no-scrollbar bg-[#FFFDF9] rounded-t-[30px] p-5 shadow-2xl animate-pop-in">
               <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#2E9E72]">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Profil</span>
+                <span className="text-xs font-extrabold text-[#231B17]">
+                  Profil
                 </span>
                 <button
                   onClick={() => setViewingProfile(null)}
@@ -187,12 +179,12 @@ export default function ChatView({
               <div className="flex items-center gap-3.5">
                 <img
                   src={viewingProfile.avatar}
-                  alt={viewingProfile.name}
+                  alt={viewingProfile.displayName}
                   className="w-18 h-18 rounded-2xl object-cover border border-[#EFE3D8]"
                 />
                 <div>
                   <h4 className="font-display text-xl font-extrabold text-[#231B17]">
-                    {viewingProfile.name}, {viewingProfile.age}
+                    {viewingProfile.displayName}, {viewingProfile.age}
                   </h4>
                   <div className="mt-1 flex items-center gap-1 text-xs text-[#7A6A60] font-medium">
                     <MapPin className="w-3.5 h-3.5" />
@@ -206,6 +198,31 @@ export default function ChatView({
                   {viewingProfile.bio}
                 </p>
               )}
+
+              {viewingProfile.basket?.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-[11px] font-bold text-[#8A786D] mb-2">
+                    Sepetindeki Ürünler
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {viewingProfile.basket.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-2 rounded-2xl bg-white border border-[#EFE3D8] flex items-center gap-2"
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-10 h-10 rounded-xl object-cover shrink-0"
+                        />
+                        <span className="text-[11px] font-bold text-[#231B17] line-clamp-2">
+                          {item.name}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -215,16 +232,14 @@ export default function ChatView({
 
   // Matches & Pending Likes List
   return (
-    <div className="flex flex-col h-full bg-[#FFFDF9] px-4 pt-4 pb-6 overflow-y-auto no-scrollbar">
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <h2 className="font-display text-2xl font-extrabold text-[#231B17]">
-            Sohbetler
-          </h2>
-          <p className="text-xs text-[#7A6A60]">
-            Karşılıklı eşleşmelerin burada açılır
-          </p>
-        </div>
+    <div className="flex flex-col h-full bg-[#FFFDF9] px-4 pt-4 pb-6 overflow-y-auto no-scrollbar animate-pop-in">
+      <div className="mb-3">
+        <h2 className="font-display text-2xl font-extrabold text-[#231B17]">
+          Sohbetler
+        </h2>
+        <p className="text-xs text-[#7A6A60]">
+          Karşılıklı eşleşmelerin burada açılır
+        </p>
       </div>
 
       {/* Segmented Switch */}
@@ -262,7 +277,7 @@ export default function ChatView({
             </p>
             <p className="text-xs text-[#7A6A60] mt-1">
               Keşfet sekmesinde sepetleri beğen; karşılıklı onay olduğunda
-              profil ve sohbet açılır!
+              sohbet açılır.
             </p>
           </div>
         ) : (
@@ -278,7 +293,7 @@ export default function ChatView({
                   <div className="relative shrink-0">
                     <img
                       src={match.profile.avatar}
-                      alt={match.profile.name}
+                      alt={match.profile.displayName}
                       className="w-13 h-13 rounded-2xl object-cover"
                     />
                     {match.unread && (
@@ -289,7 +304,7 @@ export default function ChatView({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <h4 className="text-sm font-bold text-[#231B17]">
-                        {match.profile.name}, {match.profile.age}
+                        {match.profile.displayName}, {match.profile.age}
                       </h4>
                       <span className="text-[10px] text-[#9A887C]">
                         {lastMsg?.time || 'Şimdi'}

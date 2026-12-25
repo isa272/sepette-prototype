@@ -1,56 +1,18 @@
-export const BASKET_SLOTS = [
-  {
-    id: 'daily',
-    badge: 'Günlük Hayatım',
-    title: 'Günlük hayatını anlatan ürün',
-    subtitle: 'Sıradan bir gününde elinin en çok gittiği o parça ne?',
-    notePlaceholder: 'Sabahları bu olmadan konuşmaya başlamıyorum...',
-    accent: '#FF6B4A',
-    softBg: '#FFF1EC',
-    emoji: '☀️',
-  },
-  {
-    id: 'essential',
-    badge: 'Asla Vazgeçemem',
-    title: 'Asla vazgeçemediğin ürün',
-    subtitle: 'Kaybolsa ertesi gün yenisini alacağın o vazgeçilmez.',
-    notePlaceholder: 'İstanbul gürültüsüne karşı tek kalkanım.',
-    accent: '#D97706',
-    softBg: '#FEF5E7',
-    emoji: '🧡',
-  },
-  {
-    id: 'hobby',
-    badge: 'Hobim & Tutkum',
-    title: 'Hobini temsil eden ürün',
-    subtitle: 'Hafta sonu planını ele veren o eşya hangisi?',
-    notePlaceholder: 'Karaköy sokaklarında film bitirmek en büyük keyfim.',
-    accent: '#2E9E72',
-    softBg: '#EAF7F1',
-    emoji: '🎨',
-  },
-  {
-    id: 'current_fav',
-    badge: 'Bu Ara Favorim',
-    title: 'Bu ara aklından çıkmayan parça',
-    subtitle: 'Son zamanlarda seni en çok mutlu eden ya da istek listendeki ürün.',
-    notePlaceholder: 'Son haftalarda elimden düşmüyor...',
-    accent: '#9B5DE5',
-    softBg: '#F4EEFC',
-    emoji: '✨',
-  },
-];
-
 export const PRODUCT_CATEGORIES = [
+  'Tümü',
   'Kahve & Gurme',
   'Teknoloji & Ses',
+  'Sanat & Kitap',
   'Moda & Aksesuar',
   'Spor & Outdoor',
-  'Sanat & Kitap',
   'Bakım & Parfüm',
   'Ev & Yaşam',
   'Oyun & Koleksiyon',
 ];
+
+export const SELECTABLE_CATEGORIES = PRODUCT_CATEGORIES.filter(
+  (c) => c !== 'Tümü'
+);
 
 export const GENDER_OPTIONS = [
   'Kadın',
@@ -61,88 +23,169 @@ export const GENDER_OPTIONS = [
 
 export const MATCH_PREFERENCE_OPTIONS = ['Kadınlar', 'Erkekler', 'Herkes'];
 
-export const AUTOCOMPLETE_PRODUCTS = [
-  { name: 'V60 Dripper', category: 'Kahve & Gurme' },
-  { name: 'Chemex Filtre Kahve Demleyici', category: 'Kahve & Gurme' },
-  { name: 'Moka Pot Espresso Demleyici', category: 'Kahve & Gurme' },
-  { name: 'Matcha Çırpma Seti', category: 'Kahve & Gurme' },
-  { name: 'Döküm Demir Tava', category: 'Kahve & Gurme' },
-  { name: 'Sony WH-1000XM5 Kulaklık', category: 'Teknoloji & Ses' },
-  { name: 'AirPods Pro', category: 'Teknoloji & Ses' },
-  { name: 'Mekanik Klavye', category: 'Teknoloji & Ses' },
-  { name: 'Bluetooth Hoparlör', category: 'Teknoloji & Ses' },
-  { name: 'E-Kitap Okuyucu (Kindle)', category: 'Sanat & Kitap' },
-  { name: 'Olympus 35mm Analog Kamera', category: 'Sanat & Kitap' },
-  { name: 'Instax Mini Kamera', category: 'Sanat & Kitap' },
-  { name: 'Noktalı Eskiz Defteri', category: 'Sanat & Kitap' },
-  { name: 'Suluboya Seti', category: 'Sanat & Kitap' },
-  { name: 'Vintage Güneş Gözlüğü', category: 'Moda & Aksesuar' },
-  { name: 'Kanvas Omuz Çantası', category: 'Moda & Aksesuar' },
-  { name: 'Minimalist Kol Saati', category: 'Moda & Aksesuar' },
-  { name: 'Maraton Koşu Ayakkabısı', category: 'Spor & Outdoor' },
-  { name: 'Yoga Matı', category: 'Spor & Outdoor' },
-  { name: 'Kamp Çadırı', category: 'Spor & Outdoor' },
-  { name: 'Niş Odunsu Parfüm', category: 'Bakım & Parfüm' },
-  { name: 'Güneş Koruyucu Krem', category: 'Bakım & Parfüm' },
-  { name: 'Dudak Balmı', category: 'Bakım & Parfüm' },
-  { name: 'Çelik Vakumlu Termos', category: 'Ev & Yaşam' },
-  { name: 'El Yapımı Seramik Kupa', category: 'Ev & Yaşam' },
-  { name: 'Kokulu Soya Mumu', category: 'Ev & Yaşam' },
-  { name: 'Vintage Plak Koleksiyonu', category: 'Oyun & Koleksiyon' },
-  { name: 'Sohbet Kart Oyunu', category: 'Oyun & Koleksiyon' },
-  { name: 'Nintendo Switch', category: 'Oyun & Koleksiyon' },
-  { name: 'LEGO Botanik Seti', category: 'Oyun & Koleksiyon' },
+export const CATALOG_PRODUCTS = [
+  {
+    id: 'cat_v60',
+    name: 'V60 Filtre Kahve Dripper',
+    category: 'Kahve & Gurme',
+    image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_mokapot',
+    name: 'Moka Pot Espresso Demleyici',
+    category: 'Kahve & Gurme',
+    image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_matcha',
+    name: 'Matcha Çırpma Seti',
+    category: 'Kahve & Gurme',
+    image: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_castiron',
+    name: 'Döküm Demir Tava',
+    category: 'Kahve & Gurme',
+    image: 'https://images.unsplash.com/photo-1584990347449-a42b3c253139?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_headphones',
+    name: 'Sony WH-1000XM5 Kulaklık',
+    category: 'Teknoloji & Ses',
+    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_keyboard',
+    name: 'Mekanik Klavye',
+    category: 'Teknoloji & Ses',
+    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_analog',
+    name: '35mm Analog Kamera',
+    category: 'Sanat & Kitap',
+    image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_instax',
+    name: 'Instax Mini Kamera',
+    category: 'Sanat & Kitap',
+    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_sketchbook',
+    name: 'Noktalı Eskiz Defteri',
+    category: 'Sanat & Kitap',
+    image: 'https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_kindle',
+    name: 'E-Kitap Okuyucu (Kindle)',
+    category: 'Sanat & Kitap',
+    image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_sunglasses',
+    name: 'Vintage Güneş Gözlüğü',
+    category: 'Moda & Aksesuar',
+    image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_watch',
+    name: 'Minimalist Kol Saati',
+    category: 'Moda & Aksesuar',
+    image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_running',
+    name: 'Maraton Koşu Ayakkabısı',
+    category: 'Spor & Outdoor',
+    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_perfume',
+    name: 'Niş Odunsu Parfüm',
+    category: 'Bakım & Parfüm',
+    image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_thermos',
+    name: 'Çelik Vakumlu Termos',
+    category: 'Ev & Yaşam',
+    image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_flowers',
+    name: 'Kuru Çiçek Mini Buket',
+    category: 'Ev & Yaşam',
+    image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_vinyl',
+    name: 'Vintage Plak Koleksiyonu',
+    category: 'Oyun & Koleksiyon',
+    image: 'https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'cat_cards',
+    name: 'Sohbet Kart Oyunu',
+    category: 'Oyun & Koleksiyon',
+    image: 'https://images.unsplash.com/photo-1611996575749-79a3a250f948?auto=format&fit=crop&w=500&q=80',
+  },
 ];
 
-export const FALLBACK_SLOT_IMAGES = {
-  daily: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80',
-  essential: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
-  hobby: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80',
-  current_fav: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
-};
+export const DEFAULT_MANUAL_PRODUCT_IMAGE =
+  'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80';
 
-// Sunucu tarafında saklandığı varsayılan tam kayıtlar.
-// Keşfet ekranı bunlara doğrudan erişmez; yalnızca matchService üzerinden anonim sepet alır.
+/**
+ * Veri Gizlilik Ayrımı:
+ * - privateAccount: Gerçek ad, e-posta, iletişim bilgileri (ASLA başka kullanıcılara dönmez)
+ * - sharedProfile: Kullanıcının paylaşmayı seçtiği takma ad/profil (YALNIZCA karşılıklı eşleşmede açılır)
+ * - basket: Keşfette görünen 4 ürün
+ */
 export const SERVER_USERS = [
   {
     id: 'u_selin',
     basketId: 'b_1042',
     basketTitle: 'Kahve & Analog Sepeti',
-    compatibilityTag: 'Sabah Rutini Sever',
+    vibeTag: 'Sabah Rutini Sever',
     hasLikedCurrentUser: true,
-    privateProfile: {
-      name: 'Selin',
+    privateAccount: {
+      realName: 'Selin Kaya',
+      email: 'selin.kaya@example.com',
+    },
+    sharedProfile: {
+      displayName: 'selin.k',
       age: 26,
       city: 'Kadıköy, İstanbul',
-      email: 'selin***@example.com',
       bio: 'İyi kahve, ikinci el kitapçılar ve pazar sabahı sahil yürüyüşleri. Sepetimdeki her şeyin bir hikayesi var.',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
     },
     basket: [
       {
-        slotId: 'daily',
+        id: 'p1_1',
         name: 'Seramik V60 Dripper',
         category: 'Kahve & Gurme',
         note: 'Sabah 08:30 ritüelim. Çekirdek tartışmasına her zaman açığım.',
         image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'essential',
+        id: 'p1_2',
         name: 'Gürültü Engelleyici Kulaklık',
         category: 'Teknoloji & Ses',
         note: 'Metrobüste kendi film müziğimi dinlemeden yapamam.',
         image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'hobby',
+        id: 'p1_3',
         name: 'Olympus 35mm Analog Kamera',
         category: 'Sanat & Kitap',
         note: 'Her hafta sonu bir rulo film bitirip banyo sonucunu beklemek terapi gibi.',
         image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'current_fav',
-        name: 'Cep Boyu Odunsu Parfüm',
+        id: 'p1_4',
+        name: 'Niş Odunsu Parfüm',
         category: 'Bakım & Parfüm',
         note: 'Koku hafızasına çok inanıyorum, bu ara her gün bunu kullanıyorum.',
         image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
@@ -153,41 +196,44 @@ export const SERVER_USERS = [
     id: 'u_mert',
     basketId: 'b_2087',
     basketTitle: 'Plak & Termos Sepeti',
-    compatibilityTag: 'Müzik & Outdoor Ruhu',
+    vibeTag: 'Müzik & Outdoor Ruhu',
     hasLikedCurrentUser: false,
-    privateProfile: {
-      name: 'Mert',
+    privateAccount: {
+      realName: 'Mert Demir',
+      email: 'mert.demir@example.com',
+    },
+    sharedProfile: {
+      displayName: 'mert_d',
       age: 28,
       city: 'Beşiktaş, İstanbul',
-      email: 'mert***@example.com',
-      bio: 'Hafta içi kod, hafta sonu kamp ve plak dinleme. Sepetime bakıp beni 10 saniyede çözebilirsin.',
+      bio: 'Hafta içi tasarım, hafta sonu kamp ve plak dinleme. Sepetime bakıp beni 10 saniyede çözebilirsin.',
       avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80',
     },
     basket: [
       {
-        slotId: 'daily',
+        id: 'p2_1',
         name: 'Çelik Vakumlu Termos',
         category: 'Ev & Yaşam',
         note: 'İçinde kışın filtre kahve, yazın soğuk demleme mutlaka olur.',
         image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'essential',
-        name: 'Mekanik Klavye (Brown Switch)',
+        id: 'p2_2',
+        name: 'Mekanik Klavye',
         category: 'Teknoloji & Ses',
         note: 'Yazarken o tok sesi duymadan odaklanamıyorum.',
         image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'hobby',
+        id: 'p2_3',
         name: 'Vintage Plak Koleksiyonu',
         category: 'Oyun & Koleksiyon',
         note: 'Cuma akşamları bir plak seçip yemek yapmak favori aktivitem.',
         image: 'https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'current_fav',
-        name: 'Mini Sohbet Kartları',
+        id: 'p2_4',
+        name: 'Sohbet Kart Oyunu',
         category: 'Oyun & Koleksiyon',
         note: 'Arkadaş buluşmalarında son zamanlarda en çok güldüren oyun.',
         image: 'https://images.unsplash.com/photo-1611996575749-79a3a250f948?auto=format&fit=crop&w=600&q=80',
@@ -198,40 +244,43 @@ export const SERVER_USERS = [
     id: 'u_defne',
     basketId: 'b_3194',
     basketTitle: 'Eskiz & Koşu Sepeti',
-    compatibilityTag: 'Estetik & Aktif Yaşam',
+    vibeTag: 'Estetik & Aktif Yaşam',
     hasLikedCurrentUser: true,
-    privateProfile: {
-      name: 'Defne',
+    privateAccount: {
+      realName: 'Defne Arslan',
+      email: 'defne.arslan@example.com',
+    },
+    sharedProfile: {
+      displayName: 'defne.a',
       age: 25,
       city: 'Cihangir, İstanbul',
-      email: 'defne***@example.com',
       bio: 'Seramik atölyeleri, gün batımında koşu ve spontane şehir dışı kaçamaklar.',
       avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
     },
     basket: [
       {
-        slotId: 'daily',
+        id: 'p3_1',
         name: 'Noktalı Eskiz Defteri',
         category: 'Sanat & Kitap',
         note: 'Kafede otururken bile bir şeyler çizmeden duramıyorum.',
         image: 'https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'essential',
+        id: 'p3_2',
         name: 'Vintage Güneş Gözlüğü',
         category: 'Moda & Aksesuar',
         note: 'Hava hafif kapalı olsa bile çantamda mutlaka vardır.',
         image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'hobby',
+        id: 'p3_3',
         name: 'Maraton Koşu Ayakkabısı',
         category: 'Spor & Outdoor',
         note: 'Bebek sahilinde 10K koşup sonra kruvasan yemek dengem.',
         image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'current_fav',
+        id: 'p3_4',
         name: 'Instax Mini Kamera',
         category: 'Sanat & Kitap',
         note: 'Güzel anlardan tek kare fiziksel fotoğraf bırakmayı çok seviyorum.',
@@ -243,40 +292,43 @@ export const SERVER_USERS = [
     id: 'u_kaan',
     basketId: 'b_4510',
     basketTitle: 'Moka Pot & Gurme Sepeti',
-    compatibilityTag: 'Keyifli Mutfak & Kitap',
+    vibeTag: 'Keyifli Mutfak & Kitap',
     hasLikedCurrentUser: false,
-    privateProfile: {
-      name: 'Kaan',
+    privateAccount: {
+      realName: 'Kaan Yılmaz',
+      email: 'kaan.yilmaz@example.com',
+    },
+    sharedProfile: {
+      displayName: 'kaan.y',
       age: 29,
       city: 'Moda, İstanbul',
-      email: 'kaan***@example.com',
       bio: 'İyi tasarım, acı sos koleksiyonu ve gece sineması. Sepetinde şaşırtıcı bir şey varsa hemen anlaşırız.',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
     },
     basket: [
       {
-        slotId: 'daily',
+        id: 'p4_1',
         name: 'Moka Pot Espresso Demleyici',
         category: 'Kahve & Gurme',
         note: 'Ocaktan gelen o ses günün resmi başlangıcı.',
         image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'essential',
-        name: 'E-Kitap Okuyucu',
+        id: 'p4_2',
+        name: 'E-Kitap Okuyucu (Kindle)',
         category: 'Sanat & Kitap',
         note: 'Vapurda, sırada, gece yatmadan… 300 kitap tek cepte.',
         image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'hobby',
+        id: 'p4_3',
         name: 'Döküm Demir Tava',
         category: 'Kahve & Gurme',
         note: 'Evde arkadaşlar için yeni tarifler denemek en sevdiğim terapi.',
         image: 'https://images.unsplash.com/photo-1584990347449-a42b3c253139?auto=format&fit=crop&w=600&q=80',
       },
       {
-        slotId: 'current_fav',
+        id: 'p4_4',
         name: 'Kuru Çiçek Mini Buket',
         category: 'Ev & Yaşam',
         note: 'Çalışma masamda duruyor, evin havasını anında değiştiriyor.',
@@ -286,7 +338,7 @@ export const SERVER_USERS = [
   },
 ];
 
-// Başlangıçta zaten karşılıklı doğrulanmış 1 örnek eşleşme
+// Başlangıçta zaten karşılıklı doğrulanmış 1 örnek eşleşme (yalnızca sharedProfile içerir)
 export const INITIAL_VERIFIED_MATCHES = [
   {
     id: 'match_verified_1',
@@ -296,30 +348,30 @@ export const INITIAL_VERIFIED_MATCHES = [
     otherUserId: 'u_ece',
     profile: {
       id: 'u_ece',
-      name: 'Ece',
+      displayName: 'ece.art',
       age: 27,
       city: 'Karaköy, İstanbul',
       bio: 'Kahveden matchaya geçiş yaptım, suluboya defterimi yanımdan ayırmam.',
       avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80',
       basket: [
         {
-          slotId: 'daily',
+          id: 'p_ece_1',
           name: 'Matcha Çırpma Seti',
           category: 'Kahve & Gurme',
           note: 'Kahveden matchaya geçiş yaptım, geri dönemedim.',
           image: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80',
         },
         {
-          slotId: 'current_fav',
+          id: 'p_ece_2',
           name: 'Küçük Suluboya Defteri',
           category: 'Sanat & Kitap',
-          note: 'Buluşma güzel geçerse kahve fincanımızı çiziyorum.',
+          note: 'Kahve molalarında küçük eskizler çizmeyi seviyorum.',
           image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80',
         },
       ],
     },
     startedFromProduct: {
-      slotId: 'daily',
+      id: 'p_ece_1',
       name: 'Matcha Çırpma Seti',
       image: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80',
     },

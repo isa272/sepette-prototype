@@ -9,21 +9,39 @@ const nowTime = () =>
   });
 
 /**
- * 1. Anonim Sepet Projeksiyonu
- * Kişisel hiçbir veriyi (ad, e-posta, avatar, şehir, bio) içermez;
- * yalnızca ürünleri özetleyen sıcak sepet başlığı ve 4 ürünü döner.
+ * 1. Keşfet Sepet Projeksiyonu
+ * Gerçek ad, e-posta, iletişim bilgileri, avatar veya bio ASLA dönmez.
+ * Yalnızca sıcak sepet başlığı ve 4 ürün döner.
  */
-export function getPublicAnonymousBaskets() {
+export function getPublicBaskets() {
   return SERVER_USERS.map((u) => ({
     basketId: u.basketId,
     basketTitle: u.basketTitle,
-    compatibilityTag: u.compatibilityTag,
+    vibeTag: u.vibeTag,
     basket: u.basket,
   }));
 }
 
 /**
- * 4. Güvenli Eşleşme Doğrulaması
+ * Yalnızca kullanıcının paylaşmayı seçtiği güvenli profil alanlarını projekte eder.
+ * privateAccount (realName, email vb.) hiçbir koşulda dışarı verilmez.
+ */
+function projectSharedProfile(userRecord) {
+  return {
+    id: userRecord.id,
+    displayName: userRecord.sharedProfile.displayName,
+    age: userRecord.sharedProfile.age,
+    city: userRecord.sharedProfile.city,
+    bio: userRecord.sharedProfile.bio,
+    avatar: userRecord.sharedProfile.avatar,
+    basket: userRecord.basket,
+  };
+}
+
+/**
+ * 2. Güvenli Eşleşme Doğrulaması
+ * İstemci tek taraflı sahte eşleşme üretemez; yalnızca iki tarafın da
+ * beğenisi varsa karşılıklı doğrulanmış eşleşme kaydı oluşturulur.
  */
 export function submitBasketLike({ basketId, product = null, note = '' }) {
   const targetUser = SERVER_USERS.find((u) => u.basketId === basketId);
@@ -46,13 +64,10 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
         id: `msg_${Date.now()}_them`,
         senderId: targetUser.id,
         sender: 'them',
-        text: `Karşılıklı eşleştik! Sepetindeki ürünleri çok beğendim 😊`,
+        text: 'Karşılıklı eşleştik! Sepetindeki ürünleri çok beğendim 😊',
         time: nowTime(),
       });
     }
-
-    const { email: _hiddenEmail, ...matchSafeProfile } =
-      targetUser.privateProfile;
 
     return {
       status: 'matched',
@@ -62,11 +77,7 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
         verifiedMutual: true,
         verifiedAt: new Date().toISOString(),
         otherUserId: targetUser.id,
-        profile: {
-          id: targetUser.id,
-          ...matchSafeProfile,
-          basket: targetUser.basket,
-        },
+        profile: projectSharedProfile(targetUser),
         startedFromProduct: product || targetUser.basket[0],
         unread: !note.trim(),
         messages: initialMessages,
@@ -80,7 +91,7 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
       id: `like_${Date.now()}`,
       basketId: targetUser.basketId,
       basketTitle: targetUser.basketTitle,
-      compatibilityTag: targetUser.compatibilityTag,
+      vibeTag: targetUser.vibeTag,
       product: product || targetUser.basket[0],
       note: note.trim() || 'Sepetini beğendi',
       sentAt: nowTime(),
@@ -88,6 +99,10 @@ export function submitBasketLike({ basketId, product = null, note = '' }) {
   };
 }
 
+/**
+ * 3. Profil Erişim Kontrolü
+ * Yalnızca profil sahibi veya doğrulanmış karşılıklı eşleşmedeki kişi erişebilir.
+ */
 export function canAccessProfile({ viewerId, targetUserId, verifiedMatches }) {
   if (viewerId === targetUserId) return true;
   return verifiedMatches.some(
@@ -98,6 +113,10 @@ export function canAccessProfile({ viewerId, targetUserId, verifiedMatches }) {
   );
 }
 
+/**
+ * 4. Mesaj Erişim Kontrolü
+ * Yalnızca doğrulanmış eşleşmedeki iki katılımcı okuyup yazabilir.
+ */
 export function canAccessMatchMessages({ viewerId, match }) {
   if (!match || !match.verifiedMutual) return false;
   return (
